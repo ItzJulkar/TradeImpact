@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#f1f1f1" />
   <title>Trade Impact — Fee & Slippage</title>
-  <meta name="description" content="Live taker fees and executable order-book slippage for $1K, $10K and $100K perpetual trades." />
+  <meta name="description" content="Live taker fees and execution impact for $1K, $10K and $100K perpetual trades." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -13,29 +13,26 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="Trade Impact home"><span class="mark">JI</span><span>TRADE IMPACT</span></a>
+    <a class="brand" href="/"><span class="mark">JI</span><span>TRADE IMPACT</span></a>
     <div class="live"><span></span><b>LIVE BOOKS</b></div>
   </header>
 
   <main>
-    <section class="hero">
-      <div>
-        <p class="eyebrow">PERPETUAL EXECUTION COST</p>
-        <h1>Know the cost<br />before the click.</h1>
-        <p class="lede">Base taker fee plus live order-book slippage for three fixed trade sizes. No funding rates. No arb noise.</p>
+    <section class="commandbar">
+      <div class="title">
+        <p>PERPETUAL EXECUTION COST</p>
+        <h1>FEE + SLIPPAGE</h1>
+        <small>Impact is measured against live mid-price, so spread and book depth are included.</small>
       </div>
       <div class="controls">
-        <label for="baseInput">BASE TOKEN</label>
-        <div class="input-wrap">
-          <input id="baseInput" list="baseList" value="BTC" autocomplete="off" spellcheck="false" />
-          <datalist id="baseList"></datalist>
-          <button id="loadBtn">LOAD</button>
-        </div>
-        <label>TRADE SIDE</label>
+        <label>BASE TOKEN
+          <select id="baseSelect" aria-label="Base token"><option>BTC</option></select>
+        </label>
         <div class="side-switch" role="group" aria-label="Trade side">
           <button class="active buy" data-side="buy">BUY / LONG</button>
           <button data-side="sell">SELL / SHORT</button>
         </div>
+        <button id="refreshBtn">REFRESH</button>
       </div>
     </section>
 
@@ -48,30 +45,19 @@
 
     <section class="table-shell">
       <div class="table-headline">
-        <div><p class="eyebrow">LIVE COST TABLE</p><h2 id="tableTitle">BUY BTC</h2></div>
-        <p class="hint">SLIP = book impact · FEE = taker fee · TOTAL = slip + fee</p>
+        <div><span>LIVE COST TABLE</span><strong id="tableTitle">BUY BTC</strong></div>
+        <p>IMPACT = SPREAD + DEPTH VS MID · TOTAL = IMPACT + TAKER FEE</p>
       </div>
       <div class="table-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>EXCHANGE</th>
-              <th>BASE TAKER FEE</th>
-              <th>$1K TRADE</th>
-              <th>$10K TRADE</th>
-              <th>$100K TRADE</th>
-            </tr>
-          </thead>
+          <thead><tr><th>EXCHANGE</th><th>BASE TAKER FEE</th><th>$1K TRADE</th><th>$10K TRADE</th><th>$100K TRADE</th></tr></thead>
           <tbody id="rows"><tr><td colspan="5" class="empty">CONNECTING TO LIVE ORDER BOOKS…</td></tr></tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <footer>
-    <span>INDICATIVE EXECUTION ESTIMATE</span>
-    <span>ACTUAL ACCOUNT FEES MAY VARY BY TIER · NOT FINANCIAL ADVICE</span>
-  </footer>
+  <footer><span>INDICATIVE LIVE SNAPSHOT</span><span>ACCOUNT FEES MAY VARY BY TIER · NOT FINANCIAL ADVICE</span></footer>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -4,9 +4,12 @@
   let data = null;
   let timer = null;
 
-  const money = (value) => value == null || Number.isNaN(+value)
-    ? "—"
-    : `$${Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (value) => {
+    if (value == null || Number.isNaN(+value)) return "—";
+    const number = Number(value);
+    const digits = number > 0 && number < 0.01 ? 4 : 2;
+    return `$${number.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  };
   const pct = (value, digits = 4) => value == null || Number.isNaN(+value)
     ? "—"
     : `${(+value * 100).toFixed(digits)}%`;
@@ -21,8 +24,8 @@
     if (!point) return `<div class="cost"><span>NO DATA</span></div>`;
     const incomplete = point.filled_ratio < 0.999;
     return `<div class="cost">
-      <span>SLIPPAGE</span><b class="${point.slippage > .001 ? "bad" : "good"}">${pct(point.slippage)}</b>
-      <span>SLIP COST</span><b>${money(point.slippage_usd)}</b>
+      <span>IMPACT VS MID</span><b class="${point.slippage > .001 ? "bad" : "good"}">${pct(point.slippage, 5)}</b>
+      <span>IMPACT COST</span><b>${money(point.slippage_usd)}</b>
       <span>TAKER FEE</span><b>${money(point.fee_usd)}</b>
       <span>TOTAL COST</span><b class="total">${money(point.total_cost_usd)}</b>
     </div>${point.estimated ? '<em class="estimated">10K ESTIMATED FROM RFQ CURVE</em>' : ""}${incomplete ? `<em class="estimated">ONLY ${(point.filled_ratio * 100).toFixed(1)}% BOOK DEPTH</em>` : ""}`;
@@ -56,8 +59,8 @@
   }
 
   async function load() {
-    const base = ($("baseInput").value || "BTC").trim().toUpperCase();
-    $("loadBtn").textContent = "…";
+    const base = ($("baseSelect").value || "BTC").trim().toUpperCase();
+    $("refreshBtn").textContent = "…";
     try {
       data = await json(`/api/impact?base=${encodeURIComponent(base)}`);
       render();
@@ -65,7 +68,7 @@
       $("rows").innerHTML = `<tr><td colspan="5" class="empty">API OFFLINE · ${error.message}</td></tr>`;
       $("updated").textContent = "OFFLINE";
     } finally {
-      $("loadBtn").textContent = "LOAD";
+      $("refreshBtn").textContent = "REFRESH";
     }
     clearTimeout(timer);
     timer = setTimeout(load, 15000);
@@ -74,7 +77,9 @@
   async function loadBases() {
     try {
       const payload = await json("/api/impact/bases");
-      $("baseList").innerHTML = (payload.bases || []).map((item) => `<option value="${item.base}">${item.venues} venues</option>`).join("");
+      const bases = payload.bases || [];
+      $("baseSelect").innerHTML = bases.map((item) => `<option value="${item.base}">${item.base} · ${item.venues} VENUES</option>`).join("");
+      $("baseSelect").value = bases.some((item) => item.base === "BTC") ? "BTC" : (bases[0]?.base || "BTC");
     } catch (_) {}
   }
 
@@ -84,8 +89,7 @@
     document.querySelector("[data-side='buy']").classList.toggle("buy", side === "buy");
     render();
   }));
-  $("loadBtn").addEventListener("click", load);
-  $("baseInput").addEventListener("keydown", (event) => { if (event.key === "Enter") load(); });
-  loadBases();
-  load();
+  $("refreshBtn").addEventListener("click", load);
+  $("baseSelect").addEventListener("change", load);
+  loadBases().finally(load);
 })();
