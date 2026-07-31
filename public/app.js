@@ -4,12 +4,6 @@
   let data = null;
   let timer = null;
 
-  const money = (value) => {
-    if (value == null || Number.isNaN(+value)) return "—";
-    const number = Number(value);
-    const digits = number > 0 && number < 0.01 ? 4 : 2;
-    return `$${number.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-  };
   async function json(path) {
     const response = await fetch(path, { cache: "no-store" });
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
@@ -17,12 +11,11 @@
   }
 
   function costCell(point) {
-    if (!point) return `<div class="cost"><span>NO DATA</span></div>`;
+    if (!point) return `<div class="total-cell">—</div>`;
     const incomplete = point.filled_ratio < 0.999;
-    return `<div class="cost">
-      <div class="metric slip"><span>SLIPPAGE</span><b>${money(point.slippage_usd)}</b></div>
-      <div class="metric fee-cost"><span>TAKER FEE</span><b>${money(point.fee_usd)}</b></div>
-    </div>${point.estimated ? '<em class="estimated">10K ESTIMATED FROM RFQ CURVE</em>' : ""}${incomplete ? `<em class="estimated">ONLY ${(point.filled_ratio * 100).toFixed(1)}% BOOK DEPTH</em>` : ""}`;
+    const digits = point.total_cost_usd < 10 ? 4 : 2;
+    const total = `$${Number(point.total_cost_usd).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+    return `<div class="total-cell">${total}</div>${point.estimated ? '<em class="estimated">ESTIMATED</em>' : ""}${incomplete ? `<em class="estimated">ONLY ${(point.filled_ratio * 100).toFixed(1)}% BOOK DEPTH</em>` : ""}`;
   }
 
   function render() {
